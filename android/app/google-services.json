@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "204673105406",
+    "project_id": "resolutioner-18cc7",
+    "storage_bucket": "resolutioner-18cc7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:204673105406:android:01e79712f96f896a7d14af",
+        "android_client_info": {
+          "package_name": "com.resolutioner.resolutioner"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCN51Dy-xfy_uhbHTfyIF-g-U3HSJgKJFc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
