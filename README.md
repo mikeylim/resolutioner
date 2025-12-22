@@ -18,7 +18,7 @@ A Flutter app to help you set, track, and achieve your goals using SMART criteri
 - **Google Gemini AI** - AI-powered goal analysis and suggestions
 - **Provider** - State management
 - **Table Calendar** - Calendar view widget
-
++
 ## Getting Started
 
 ### Prerequisites

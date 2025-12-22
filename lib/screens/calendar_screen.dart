@@ -7,7 +7,9 @@ import '../providers/plan_provider.dart';
 import 'plan_detail_screen.dart';
 
 class CalendarScreen extends StatefulWidget {
-  const CalendarScreen({super.key});
+  final Future<void> Function(Plan plan)? onDeletePlan;
+
+  const CalendarScreen({super.key, this.onDeletePlan});
 
   @override
   State<CalendarScreen> createState() => _CalendarScreenState();
@@ -45,6 +47,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
   List<Plan> _getPlansForDay(DateTime day, Map<DateTime, List<Plan>> groupedPlans) {
     final normalizedDay = DateTime(day.year, day.month, day.day);
     return groupedPlans[normalizedDay] ?? [];
+  }
+
+  Future<void> _deletePlan(Plan plan) async {
+    if (widget.onDeletePlan != null) {
+      await widget.onDeletePlan!(plan);
+    } else {
+      final provider = context.read<PlanProvider>();
+      await provider.deletePlan(plan.id);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('${plan.title} deleted')),
+        );
+      }
+    }
   }
 
   @override
@@ -178,8 +194,47 @@ class _CalendarScreenState extends State<CalendarScreen> {
       itemCount: plans.length,
       itemBuilder: (context, index) {
         final plan = plans[index];
-        return _buildPlanCard(context, plan);
+        return _buildDismissiblePlanCard(context, plan);
       },
+    );
+  }
+
+  Widget _buildDismissiblePlanCard(BuildContext context, Plan plan) {
+    return Dismissible(
+      key: Key(plan.id),
+      direction: DismissDirection.endToStart,
+      confirmDismiss: (direction) async {
+        return await showDialog<bool>(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Delete Plan?'),
+            content: Text('Are you sure you want to delete "${plan.title}"?'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context, false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(context, true),
+                style: FilledButton.styleFrom(backgroundColor: Colors.red),
+                child: const Text('Delete'),
+              ),
+            ],
+          ),
+        );
+      },
+      onDismissed: (direction) => _deletePlan(plan),
+      background: Container(
+        alignment: Alignment.centerRight,
+        padding: const EdgeInsets.only(right: 20),
+        margin: const EdgeInsets.only(bottom: 8),
+        decoration: BoxDecoration(
+          color: Colors.red,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: const Icon(Icons.delete, color: Colors.white),
+      ),
+      child: _buildPlanCard(context, plan),
     );
   }
 
